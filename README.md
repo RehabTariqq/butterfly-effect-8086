@@ -32,3 +32,21 @@ Numbers are whole numbers, where 10000 means 1.0.
 - `butterfly_effect.asm` – the assembly program
 - `docs/` – proposal, report and diagrams
 - `web/index.html` – a small web demo of the same idea
+
+## Example result
+
+Start digit 3 (A = 0.3000, B = 0.3001): the difference doubles each step
+(1, 2, 4, 8 … 2048), then folds back, and the largest difference is 4576.
+A gap of 0.0001 grew to about 0.46.
+
+## Concepts used
+
+Arrays, procedures, stack (PUSH/POP), loops, conditional jumps, arithmetic (ADD, SUB, MUL, DIV, NEG) and DOS interrupts (INT 21h).
+
+## Team
+
+- Alishba Fatima (F2025CS002)
+- Soban Ejaz (F2025CS008)
+- Abdullah Iftikhar (F2025CS012)
+- Abdullah Zafar (F2025CS014)
+- Rehab Tariq (F2025CS035)
