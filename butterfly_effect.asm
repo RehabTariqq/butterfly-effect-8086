@@ -28,6 +28,10 @@ MAIN PROC
     CALL PRINT_STR
     MOV AH, 01h
     INT 21h
+    SUB AL, '0'
+    MOV AH, 0
+    MOV BX, 1000
+    MUL BX
 
     MOV AH, 4Ch
     INT 21h
