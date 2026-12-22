@@ -126,4 +126,13 @@ NEWLINE PROC
     RET
 NEWLINE ENDP
 
+; Wait: stops until any key is pressed
+WAIT_KEY PROC
+    MOV DX, OFFSET msgKey
+    CALL PRINT_STR
+    MOV AH, 08h
+    INT 21h
+    RET
+WAIT_KEY ENDP
+
 END MAIN
