@@ -37,6 +37,20 @@ MAIN PROC
     INT 21h
 MAIN ENDP
 
+; Tent map: gives the next value of x (AX in, AX out)
+TENT_STEP PROC
+    PUSH DX
+    CMP AX, 5000
+    JBE DOUBLE
+    MOV DX, 10000
+    SUB DX, AX
+    MOV AX, DX
+DOUBLE:
+    ADD AX, AX
+    POP DX
+    RET
+TENT_STEP ENDP
+
 ; Print text: shows a message that ends with $
 PRINT_STR PROC
     MOV AH, 09h
