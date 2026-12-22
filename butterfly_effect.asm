@@ -33,6 +33,8 @@ MAIN PROC
     MOV BX, 1000
     MUL BX
 
+    CALL RUN_SIM
+
     MOV AH, 4Ch
     INT 21h
 MAIN ENDP
@@ -50,6 +52,20 @@ DOUBLE:
     POP DX
     RET
 TENT_STEP ENDP
+
+; Simulation: runs systems A and B 21 times and saves the results
+RUN_SIM PROC
+    MOV BX, AX
+    INC BX
+    MOV SI, 0
+    MOV CX, 21
+SIM_LOOP:
+    MOV seqA[SI], AX
+    MOV seqB[SI], BX
+    ADD SI, 2
+    LOOP SIM_LOOP
+    RET
+RUN_SIM ENDP
 
 ; Print text: shows a message that ends with $
 PRINT_STR PROC
