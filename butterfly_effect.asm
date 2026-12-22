@@ -36,6 +36,7 @@ MAIN PROC
     CALL RUN_SIM
     CALL PRINT_TABLE
     CALL PRINT_GRAPH
+    CALL ANALYSIS
 
     MOV AH, 4Ch
     INT 21h
@@ -197,5 +198,29 @@ STARS:
     CALL WAIT_KEY
     RET
 PRINT_GRAPH ENDP
+
+; Analysis: finds and prints the largest difference
+ANALYSIS PROC
+    MOV AX, 0
+    MOV SI, 0
+    MOV CX, 21
+MAX_LOOP:
+    CMP diffArr[SI], AX
+    JBE SKIP
+    MOV AX, diffArr[SI]
+SKIP:
+    ADD SI, 2
+    LOOP MAX_LOOP
+    PUSH AX
+    MOV DX, OFFSET msgStart
+    CALL PRINT_STR
+    MOV DX, OFFSET msgMax
+    CALL PRINT_STR
+    POP AX
+    CALL PRINT_NUM
+    MOV DX, OFFSET msgEnd
+    CALL PRINT_STR
+    RET
+ANALYSIS ENDP
 
 END MAIN
