@@ -7,6 +7,16 @@ seqA     DW 21 DUP(0)
 seqB     DW 21 DUP(0)
 diffArr  DW 21 DUP(0)
 
+msgAsk   DB 'Press a digit 1-9 for the start value (3 = 0.3000): $'
+msgHdr   DB 13,10,13,10,'Iter',9,'A',9,'B',9,'Diff',13,10,'$'
+msgTab   DB 9,'$'
+msgGraph DB 13,10,'Difference graph (1 star = 250):',13,10,'$'
+msgBar   DB ' | $'
+msgStart DB 13,10,'Start difference: 1',13,10,'$'
+msgMax   DB 'Largest difference: $'
+msgEnd   DB 13,10,'A tiny change grew into a big one: the Butterfly Effect.',13,10,'$'
+msgKey   DB 13,10,'Press any key...$'
+
 .CODE
 
 ; Main: read a digit, make the start value, then run every part
