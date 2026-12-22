@@ -62,6 +62,12 @@ RUN_SIM PROC
 SIM_LOOP:
     MOV seqA[SI], AX
     MOV seqB[SI], BX
+    MOV DX, AX
+    SUB DX, BX
+    JNC POSITIVE
+    NEG DX
+POSITIVE:
+    MOV diffArr[SI], DX
     ADD SI, 2
     LOOP SIM_LOOP
     RET
