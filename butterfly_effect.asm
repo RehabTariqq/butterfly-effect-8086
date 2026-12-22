@@ -26,6 +26,8 @@ MAIN PROC
 
     MOV DX, OFFSET msgAsk
     CALL PRINT_STR
+    MOV AH, 01h
+    INT 21h
 
     MOV AH, 4Ch
     INT 21h
