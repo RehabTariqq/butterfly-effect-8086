@@ -84,4 +84,32 @@ PRINT_STR PROC
     RET
 PRINT_STR ENDP
 
+; Print number: shows the number in AX, one digit at a time
+PRINT_NUM PROC
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    PUSH DX
+    MOV CX, 0
+    MOV BX, 10
+DIGITS:
+    MOV DX, 0
+    DIV BX
+    PUSH DX
+    INC CX
+    CMP AX, 0
+    JNE DIGITS
+SHOW:
+    POP DX
+    ADD DL, '0'
+    MOV AH, 02h
+    INT 21h
+    LOOP SHOW
+    POP DX
+    POP CX
+    POP BX
+    POP AX
+    RET
+PRINT_NUM ENDP
+
 END MAIN
