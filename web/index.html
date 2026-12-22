@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Butterfly Effect – Tent Map Simulator</title>
+<meta name="claude:search" content="An interactive Butterfly Effect demo. Pick a start value and watch two tent map systems that begin 0.0001 apart drift into completely different values. Shows two line charts, a difference bar chart, a table and a short analysis. Also has a compass error example showing how a small heading error grows with distance. Also known as a chaos theory or sensitive dependence simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#5d667a;--line:#dfe3ee;--a:#2563eb;--b:#ea580c;--bar:#7c3aed;--accent:#2563eb;--sky1:#bfdbfe;--sky2:#eff6ff;--earth:#86efac;--earth2:#4ade80;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#182030;--text:#e8ecf6;--muted:#9aa5bd;--line:#2a3550;--a:#60a5fa;--b:#fb923c;--bar:#a78bfa;--accent:#60a5fa;--sky1:#1e3a5f;--sky2:#0f1b30;--earth:#14532d;--earth2:#166534}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#182030;--text:#e8ecf6;--muted:#9aa5bd;--line:#2a3550;--a:#60a5fa;--b:#fb923c;--bar:#a78bfa;--accent:#60a5fa;--sky1:#1e3a5f;--sky2:#0f1b30;--earth:#14532d;--earth2:#166534}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 8px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.controls label{font-weight:600}
+input[type=number]{width:96px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:.95rem}
+.pill{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:.9rem;color:var(--muted);margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.scroll{overflow-x:auto;max-height:320px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--card);color:var(--muted);font-weight:600}
+.msg{font-size:1.02rem}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}
+.row .dial{width:200px;flex:0 0 200px}
+.row .map{flex:1;min-width:280px}
+.note{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>🦋 The Butterfly Effect</h1>
+<p class="sub">Two systems use the same tent map rule. System B starts just 0.0001 higher than System A. Watch them drift apart.</p>
+
+<div class="card">
+<div class="controls">
+<label for="num">Start value of A</label>
+<input id="num" type="number" min="0" max="9998" step="1" value="3000">
+<input id="rng" type="range" min="0" max="9998" step="1" value="3000" aria-label="Start value slider">
+</div>
+<div class="pills"><span class="pill" id="pa"></span><span class="pill" id="pb"></span></div>
+<p class="note" style="margin:8px 0 0">10000 means 1.0, so 3000 = 0.3000. Rule: if x ≤ 5000 then next = 2 × x, otherwise next = 2 × (10000 − x).</p>
+</div>
+
+<div class="card">
+<h2>Values of A and B</h2>
+<svg id="chart" viewBox="0 0 640 250" role="img" aria-label="Line chart of systems A and B"></svg>
+<div class="legend"><span><i class="dot" style="background:var(--a)"></i>System A</span><span><i class="dot" style="background:var(--b)"></i>System B</span></div>
+</div>
+
+<div class="card">
+<h2>Difference between A and B</h2>
+<svg id="bars" viewBox="0 0 640 170" role="img" aria-label="Bar chart of the difference"></svg>
+</div>
+
+<div class="card">
+<h2>Final analysis</h2>
+<p class="msg" id="analysis"></p>
+</div>
+
+<div class="card">
+<h2>Real-life example: a small compass error</h2>
+<p class="note" style="margin:0 0 8px">An aircraft flies straight, but its compass is a little wrong. The longer it flies, the further it ends up from where it should be.</p>
+<div class="controls"><label for="herr">Compass error</label><input id="herr" type="range" min="0" max="10" step="0.1" value="1"><b id="hv"></b></div>
+<div class="controls" style="margin-top:8px"><label for="dist">Distance flown</label><input id="dist" type="range" min="500" max="20000" step="500" value="10000"><b id="dv"></b></div>
+<div class="row"><svg id="dial" class="dial" viewBox="0 0 220 236" role="img" aria-label="Compass dial with a small error"></svg><svg id="plane" class="map" viewBox="0 0 640 210" role="img" aria-label="Aircraft path with compass error"></svg></div>
+<p class="msg" id="cmsg"></p>
+<p class="note">Angles and distances in the picture are not to scale. Half the way around the Earth is about 20,000 km. A compass error does not send the plane to the other side of the world, but a small error does grow with distance. In the tent map above the error doubles every step, which is much faster. That is what makes it chaos.</p>
+</div>
+
+<div class="card">
+<h2>Comparison table</h2>
+<div class="scroll"><table><thead><tr><th>Iter</th><th>A</th><th>B</th><th>Diff</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</main>
+<script>
+(function(){
+var N=20, num=document.getElementById('num'), rng=document.getElementById('rng');
+function step(x){var m=x<=5000?x:10000-x;return 2*m;}
+function run(x0){
+  var A=[],B=[],D=[],a=x0,b=x0+1;
+  for(var i=0;i<=N;i++){A.push(a);B.push(b);D.push(Math.abs(a-b));a=step(a);b=step(b);}
+  return {A:A,B:B,D:D};
+}
+function el(tag,attrs){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function line(svg,vals,color,W,H,P,max){
+  var pts=vals.map(function(v,i){return (P+i*(W-2*P)/N).toFixed(1)+','+(H-P-v/max*(H-2*P)).toFixed(1);}).join(' ');
+  svg.appendChild(el('polyline',{points:pts,fill:'none',stroke:color,'stroke-width':2.5,'stroke-linejoin':'round'}));
+  vals.forEach(function(v,i){svg.appendChild(el('circle',{cx:P+i*(W-2*P)/N,cy:H-P-v/max*(H-2*P),r:3,fill:color}));});
+}
+function axes(svg,W,H,P,labelsY){
+  svg.appendChild(el('line',{x1:P,y1:H-P,x2:W-P,y2:H-P,stroke:'var(--line)'}));
+  svg.appendChild(el('line',{x1:P,y1:P,x2:P,y2:H-P,stroke:'var(--line)'}));
+  labelsY.forEach(function(l){var t=el('text',{x:P-6,y:l[1]+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'});t.textContent=l[0];svg.appendChild(t);});
+  [0,5,10,15,20].forEach(function(i){var t=el('text',{x:P+i*(W-2*P)/N,y:H-P+15,'text-anchor':'middle','font-size':11,fill:'var(--muted)'});t.textContent=i;svg.appendChild(t);});
+}
+function draw(){
+  var x0=Math.max(0,Math.min(9998,parseInt(num.value,10)||0));
+  var r=run(x0);
+  document.getElementById('pa').textContent='A starts at '+(x0/10000).toFixed(4);
+  document.getElementById('pb').textContent='B starts at '+((x0+1)/10000).toFixed(4);
+  var c=document.getElementById('chart');c.innerHTML='';
+  var W=640,H=250,P=38;
+  axes(c,W,H,P,[['1.0',P],['0.5',H/2],['0',H-P]]);
+  line(c,r.A,'var(--a)',W,H,P,10000);line(c,r.B,'var(--b)',W,H,P,10000);
+  var bs=document.getElementById('bars');bs.innerHTML='';
+  var mx=Math.max.apply(null,r.D),W2=640,H2=170,P2=38,bw=(W2-2*P2)/(N+1);
+  axes(bs,W2,H2,P2,[[String(mx),P2],['0',H2-P2]]);
+  r.D.forEach(function(d,i){var h=Math.max(2,d/Math.max(mx,1)*(H2-2*P2));
+    bs.appendChild(el('rect',{x:P2+i*(W2-2*P2)/N-bw/2+bw/2-bw*0.4,y:H2-P2-h,width:bw*0.8,height:h,fill:'var(--bar)',rx:2}));});
+  var tb=document.getElementById('tb');tb.innerHTML='';
+  for(var i=0;i<=N;i++){var tr=document.createElement('tr');
+    [i,r.A[i],r.B[i],r.D[i]].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);}
+  var mi=r.D.indexOf(mx);
+  document.getElementById('analysis').textContent='The two systems started 1 apart (0.0001). The largest difference was '+mx+' ('+(mx/10000).toFixed(4)+') at iteration '+mi+', so the gap grew about '+mx+' times. A tiny change in the start led to a very different result: the Butterfly Effect.';
+}
+var he=document.getElementById('herr'), di=document.getElementById('dist');
+function planeShape(g,x,y,ang){
+  var p=el('g',{transform:'translate('+x+','+y+') rotate('+ang+')'});
+  var f='var(--b)',st='var(--card)';
+  [[[-2,0],[-11,-15],[-5,-15],[7,0]],[[-2,0],[-11,15],[-5,15],[7,0]],[[-13,0],[-19,-7],[-15,-7],[-9,0]],[[-13,0],[-19,7],[-15,7],[-9,0]]].forEach(function(pts){
+    p.appendChild(el('polygon',{points:pts.map(function(q){return q.join(',')}).join(' '),fill:f,stroke:st,'stroke-width':1}));});
+  p.appendChild(el('ellipse',{cx:0,cy:0,rx:18,ry:4.5,fill:f,stroke:st,'stroke-width':1}));
+  p.appendChild(el('circle',{cx:10,cy:0,r:1.8,fill:st}));
+  g.appendChild(p);
+}
+function txt(g,x,y,t,anchor,size,fill,bold){var e=el('text',{x:x,y:y,'text-anchor':anchor||'start','font-size':size||12,fill:fill||'var(--muted)'});if(bold)e.setAttribute('font-weight','700');e.textContent=t;g.appendChild(e);return e;}
+function drawCompass(){
+  var e=parseFloat(he.value), d=parseFloat(di.value);
+  document.getElementById('hv').textContent=e.toFixed(1)+'\u00b0';
+  document.getElementById('dv').textContent=d.toLocaleString('en-US')+' km';
+  var off=d*Math.sin(e*Math.PI/180), maxOff=20000*Math.sin(10*Math.PI/180);
+  /* compass dial */
+  var c=document.getElementById('dial');c.innerHTML='';
+  c.appendChild(el('circle',{cx:110,cy:110,r:98,fill:'var(--card)',stroke:'var(--line)','stroke-width':3}));
+  c.appendChild(el('circle',{cx:110,cy:110,r:88,fill:'none',stroke:'var(--line)'}));
+  for(var a=0;a<360;a+=10){var r1=(a%30===0)?74:80,rad=a*Math.PI/180;
+    c.appendChild(el('line',{x1:110+r1*Math.sin(rad),y1:110-r1*Math.cos(rad),x2:110+88*Math.sin(rad),y2:110-88*Math.cos(rad),stroke:'var(--muted)','stroke-width':a%90===0?2.5:1}));}
+  txt(c,110,40,'N','middle',16,'var(--text)',1);txt(c,186,116,'E','middle',14,'var(--muted)',1);
+  txt(c,110,192,'S','middle',14,'var(--muted)',1);txt(c,34,116,'W','middle',14,'var(--muted)',1);
+  c.appendChild(el('polygon',{points:'110,28 103,110 117,110',fill:'var(--muted)',opacity:0.45}));
+  var ng=el('g',{transform:'rotate('+(e*3)+' 110 110)'});
+  ng.appendChild(el('polygon',{points:'110,22 102,110 118,110',fill:'var(--b)'}));
+  ng.appendChild(el('polygon',{points:'110,198 102,110 118,110',fill:'var(--a)',opacity:0.8}));
+  c.appendChild(ng);c.appendChild(el('circle',{cx:110,cy:110,r:6,fill:'var(--card)',stroke:'var(--text)','stroke-width':2}));
+  txt(c,110,222,'Needle off by '+e.toFixed(1)+'\u00b0 (drawn 3\u00d7 bigger)','middle',11);
+  /* flight map */
+  var s=document.getElementById('plane');s.innerHTML='';
+  var defs=el('defs',{});var gr=el('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1});
+  gr.appendChild(el('stop',{offset:'0%',style:'stop-color:var(--sky1)'}));gr.appendChild(el('stop',{offset:'100%',style:'stop-color:var(--sky2)'}));
+  defs.appendChild(gr);s.appendChild(defs);
+  s.appendChild(el('rect',{x:0,y:0,width:640,height:210,rx:12,fill:'url(#sky)'}));
+  [[110,40,34],[300,28,26],[470,50,30],[560,24,20]].forEach(function(k){s.appendChild(el('ellipse',{cx:k[0],cy:k[1],rx:k[2],ry:k[2]/3,fill:'#fff',opacity:0.55}));});
+  s.appendChild(el('circle',{cx:320,cy:660,r:480,fill:'var(--earth)'}));
+  s.appendChild(el('circle',{cx:320,cy:660,r:470,fill:'var(--earth2)',opacity:0.5}));
+  var vy=Math.min(70,off/maxOff*70), ex=580, ey0=112, sx=50;
+  s.appendChild(el('line',{x1:sx,y1:ey0,x2:ex,y2:ey0,stroke:'var(--text)','stroke-width':2,'stroke-dasharray':'7 6',opacity:0.6}));
+  s.appendChild(el('line',{x1:sx,y1:ey0,x2:ex,y2:ey0-vy,stroke:'var(--b)','stroke-width':3.5}));
+  s.appendChild(el('circle',{cx:sx,cy:ey0,r:6,fill:'var(--a)',stroke:'var(--card)','stroke-width':2}));
+  s.appendChild(el('line',{x1:ex,y1:ey0,x2:ex,y2:ey0-18,stroke:'var(--text)','stroke-width':2}));
+  s.appendChild(el('polygon',{points:ex+','+(ey0-18)+' '+(ex+16)+','+(ey0-13)+' '+ex+','+(ey0-8),fill:'#e11d48'}));
+  if(vy>6){var gx=ex+12;s.appendChild(el('line',{x1:gx,y1:ey0,x2:gx,y2:ey0-vy,stroke:'var(--text)','stroke-width':1.5}));
+    txt(s,gx+6,ey0-vy/2+4,'\u2248 '+Math.round(off).toLocaleString('en-US')+' km','start',12,'var(--text)',1);}
+  planeShape(s,ex,ey0-vy,-Math.atan2(vy,ex-sx)*180/Math.PI);
+  txt(s,sx,ey0+26,'Start','middle',12,'var(--text)',1);
+  txt(s,ex-4,ey0+26,'Planned destination','end',12,'var(--text)',1);
+  txt(s,320,ey0+26,'\u2708 '+d.toLocaleString('en-US')+' km flown','middle',12,'var(--text)');
+  document.getElementById('cmsg').textContent='A compass error of '+e.toFixed(1)+'\u00b0 over '+d.toLocaleString('en-US')+' km puts the aircraft about '+Math.round(off).toLocaleString('en-US')+' km away from its destination.';
+}
+he.addEventListener('input',drawCompass);di.addEventListener('input',drawCompass);
+num.addEventListener('input',function(){rng.value=num.value;draw();});
+rng.addEventListener('input',function(){num.value=rng.value;draw();});
+draw();drawCompass();
+})();
+</script>
+</body>
+</html>
