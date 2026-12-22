@@ -24,8 +24,18 @@ MAIN PROC
     MOV AX, @DATA
     MOV DS, AX
 
+    MOV DX, OFFSET msgAsk
+    CALL PRINT_STR
+
     MOV AH, 4Ch
     INT 21h
 MAIN ENDP
+
+; Print text: shows a message that ends with $
+PRINT_STR PROC
+    MOV AH, 09h
+    INT 21h
+    RET
+PRINT_STR ENDP
 
 END MAIN
