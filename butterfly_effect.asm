@@ -34,6 +34,7 @@ MAIN PROC
     MUL BX
 
     CALL RUN_SIM
+    CALL PRINT_TABLE
 
     MOV AH, 4Ch
     INT 21h
@@ -134,5 +135,34 @@ WAIT_KEY PROC
     INT 21h
     RET
 WAIT_KEY ENDP
+
+; Table: prints iteration, A, B and difference for each step
+PRINT_TABLE PROC
+    MOV DX, OFFSET msgHdr
+    CALL PRINT_STR
+    MOV SI, 0
+    MOV CX, 21
+TABLE_LOOP:
+    MOV AX, SI
+    SHR AX, 1
+    CALL PRINT_NUM
+    MOV DX, OFFSET msgTab
+    CALL PRINT_STR
+    MOV AX, seqA[SI]
+    CALL PRINT_NUM
+    MOV DX, OFFSET msgTab
+    CALL PRINT_STR
+    MOV AX, seqB[SI]
+    CALL PRINT_NUM
+    MOV DX, OFFSET msgTab
+    CALL PRINT_STR
+    MOV AX, diffArr[SI]
+    CALL PRINT_NUM
+    CALL NEWLINE
+    ADD SI, 2
+    LOOP TABLE_LOOP
+    CALL WAIT_KEY
+    RET
+PRINT_TABLE ENDP
 
 END MAIN
