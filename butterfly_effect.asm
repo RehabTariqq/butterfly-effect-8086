@@ -112,4 +112,18 @@ SHOW:
     RET
 PRINT_NUM ENDP
 
+; New line: moves the cursor to the next line
+NEWLINE PROC
+    PUSH AX
+    PUSH DX
+    MOV AH, 02h
+    MOV DL, 13
+    INT 21h
+    MOV DL, 10
+    INT 21h
+    POP DX
+    POP AX
+    RET
+NEWLINE ENDP
+
 END MAIN
