@@ -35,6 +35,7 @@ MAIN PROC
 
     CALL RUN_SIM
     CALL PRINT_TABLE
+    CALL PRINT_GRAPH
 
     MOV AH, 4Ch
     INT 21h
@@ -164,5 +165,37 @@ TABLE_LOOP:
     CALL WAIT_KEY
     RET
 PRINT_TABLE ENDP
+
+; Graph: prints stars, one for every 250 of difference
+PRINT_GRAPH PROC
+    MOV DX, OFFSET msgGraph
+    CALL PRINT_STR
+    MOV SI, 0
+    MOV CX, 21
+GRAPH_LOOP:
+    MOV AX, SI
+    SHR AX, 1
+    CALL PRINT_NUM
+    MOV DX, OFFSET msgBar
+    CALL PRINT_STR
+    MOV AX, diffArr[SI]
+    MOV DX, 0
+    MOV BX, 250
+    DIV BX
+    INC AX
+    PUSH CX
+    MOV CX, AX
+STARS:
+    MOV DL, '*'
+    MOV AH, 02h
+    INT 21h
+    LOOP STARS
+    POP CX
+    CALL NEWLINE
+    ADD SI, 2
+    LOOP GRAPH_LOOP
+    CALL WAIT_KEY
+    RET
+PRINT_GRAPH ENDP
 
 END MAIN
