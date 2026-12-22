@@ -68,6 +68,10 @@ SIM_LOOP:
     NEG DX
 POSITIVE:
     MOV diffArr[SI], DX
+    CALL TENT_STEP
+    XCHG AX, BX
+    CALL TENT_STEP
+    XCHG AX, BX
     ADD SI, 2
     LOOP SIM_LOOP
     RET
