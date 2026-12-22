@@ -3,6 +3,9 @@
 
 ; Data: arrays for the results and the text messages
 .DATA
+seqA     DW 21 DUP(0)
+seqB     DW 21 DUP(0)
+diffArr  DW 21 DUP(0)
 
 .CODE
 
