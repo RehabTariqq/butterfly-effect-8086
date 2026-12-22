@@ -43,10 +43,3 @@ A gap of 0.0001 grew to about 0.46.
 
 Arrays, procedures, stack (PUSH/POP), loops, conditional jumps, arithmetic (ADD, SUB, MUL, DIV, NEG) and DOS interrupts (INT 21h).
 
-## Team
-
-- Alishba Fatima (F2025CS002)
-- Soban Ejaz (F2025CS008)
-- Abdullah Iftikhar (F2025CS012)
-- Abdullah Zafar (F2025CS014)
-- Rehab Tariq (F2025CS035)
